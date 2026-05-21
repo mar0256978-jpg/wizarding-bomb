@@ -1,5 +1,9 @@
 namespace SpriteKind {
     export const ProyectilEnemigo = SpriteKind.create()
+    export const Enemigorompeojetes = SpriteKind.create()
+}
+namespace StatusBarKind {
+    export const Seta2health = StatusBarKind.create()
 }
 browserEvents.Y.onEvent(browserEvents.KeyEvent.Pressed, function () {
     if (Miradaj2 == 0 || Miradaj2 == 1) {
@@ -78,7 +82,8 @@ browserEvents.L.onEvent(browserEvents.KeyEvent.Pressed, function () {
 })
 sprites.onOverlap(SpriteKind.ProyectilEnemigo, SpriteKind.Player, function (sprite, otherSprite) {
     info.changeLifeBy(-1)
-    sprites.destroy(mySprite4, effects.spray, 500)
+    sprites.destroyAllSpritesOfKind(SpriteKind.ProyectilEnemigo)
+    pause(100)
 })
 controller.right.onEvent(ControllerButtonEvent.Pressed, function () {
     Mirada = 1
@@ -173,6 +178,9 @@ browserEvents.R.onEvent(browserEvents.KeyEvent.Pressed, function () {
     } else {
     	
     }
+})
+sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Enemigorompeojetes, function (sprite, otherSprite) {
+    Barra_vida_2o_enemigo.value += -5
 })
 controller.up.onEvent(ControllerButtonEvent.Pressed, function () {
     Mirada = 2
@@ -310,19 +318,27 @@ scene.onOverlapTile(SpriteKind.Player, assets.tile`miMosaico`, function (sprite,
     tiles.setCurrentTilemap(tilemap`nivel3`)
     tiles.placeOnRandomTile(mySprite, sprites.dungeon.collectibleInsignia)
 })
+statusbars.onZero(StatusBarKind.Seta2health, function (status) {
+    sprites.destroy(Seta2, effects.spray, 500)
+    Vida_2o_enemigo = 0
+})
 sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Enemy, function (sprite, otherSprite) {
     Barra_1er_enemigo.value += -5
 })
-let Mirada = 0
 let mySprite4: Sprite = null
+let Mirada = 0
 let mySprite2: Sprite = null
 let projectile: Sprite = null
 let Miradaj2 = 0
+let Barra_vida_2o_enemigo: StatusBarSprite = null
+let Vida_2o_enemigo = 0
+let Seta2: Sprite = null
 let Barra_1er_enemigo: StatusBarSprite = null
 let Vida_1er_enemigo = 0
 let mySprite3: Sprite = null
 let mySprite: Sprite = null
 let Antimugmanarmy = 0
+info.setLife(3)
 Antimugmanarmy = 1
 mySprite = sprites.create(img`
     . . . . f f f f f f f f . . . . 
@@ -494,6 +510,34 @@ Barra_1er_enemigo.max = 100
 Barra_1er_enemigo.value = 100
 Barra_1er_enemigo.attachToSprite(mySprite3)
 Barra_1er_enemigo.setBarBorder(1, 15)
+Seta2 = sprites.create(img`
+    . . 2 2 2 2 2 d 2 2 2 2 2 2 . . 
+    . 2 d 2 d 2 2 2 2 2 2 d 2 2 2 . 
+    2 d d 2 2 d 2 2 2 2 d 2 2 2 2 2 
+    2 2 2 2 2 2 2 2 2 2 2 2 2 2 d 2 
+    . . d d d d d d d d d d d . . . 
+    . . d d d d d d d d d d d . . . 
+    . . d 5 5 5 d d d 5 5 5 d . . . 
+    . . d 5 . 5 d d d 5 . 5 d . . . 
+    . . d 5 5 5 d d d 5 5 5 d . . . 
+    . . d d d d d d d d d d d . . . 
+    . . d b b b b b b b b b d . . . 
+    . . d b d b d b d b d b d . . . 
+    . . d b b b b b b b b b d . . . 
+    . . d b d b d b d b d b d . . . 
+    . . d b b b b b b b b b d . . . 
+    . . d d d d d d d d d d d . . . 
+    `, SpriteKind.Enemigorompeojetes)
+Vida_2o_enemigo = 1
+tiles.placeOnTile(Seta2, tiles.getTileLocation(18, 4))
+Barra_vida_2o_enemigo = statusbars.create(20, 4, StatusBarKind.Seta2health)
+Barra_vida_2o_enemigo.max = 100
+Barra_vida_2o_enemigo.value = 100
+Barra_vida_2o_enemigo.attachToSprite(Seta2)
+Barra_vida_2o_enemigo.setBarBorder(1, 15)
+forever(function () {
+	
+})
 forever(function () {
     if (Vida_1er_enemigo == 1) {
         mySprite4 = sprites.create(img`
@@ -517,8 +561,35 @@ forever(function () {
         mySprite4.setPosition(mySprite3.x, mySprite3.y)
         mySprite4.vx = -50
         pause(5000)
+        sprites.destroyAllSpritesOfKind(SpriteKind.ProyectilEnemigo)
     }
-    if (mySprite4.isHittingTile(CollisionDirection.Left)) {
-        sprites.destroy(mySprite4)
+})
+forever(function () {
+	
+})
+forever(function () {
+    if (Vida_2o_enemigo == 1) {
+        mySprite4 = sprites.create(img`
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . 5 5 . . . . . . . 
+            . . . . 5 d d d d . . . . . . . 
+            . . . . d d f f d 5 . . . . . . 
+            . . . 5 d d f f c d . . . . . . 
+            . . . 5 d d d d f c d . . . . . 
+            . . . 5 d d d d d d d . . . . . 
+            . . . . d d f f d d 5 . . . . . 
+            . . . . . d d d d 5 . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            . . . . . . . . . . . . . . . . 
+            `, SpriteKind.ProyectilEnemigo)
+        mySprite4.setPosition(Seta2.x, Seta2.y)
+        mySprite4.vx = -50
+        pause(5000)
+        sprites.destroyAllSpritesOfKind(SpriteKind.ProyectilEnemigo)
     }
 })
